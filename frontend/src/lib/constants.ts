@@ -1,4 +1,26 @@
-import { Bell, Zap, TrendingUp, Shield, Coins, Trophy } from 'lucide-react';
+import { Bell, Zap, TrendingUp, Shield, Coins, Trophy, Twitter, Github, Linkedin, Mail } from 'lucide-react';
+
+/**
+ * Application metadata and social links.
+ */
+export const APP_METADATA = {
+    name: 'StackPulse',
+    description: 'Real-time Blockchain Alerts & Monitoring for Stacks',
+    githubUrl: 'https://github.com/AdekunleBamz/StackPulse',
+    twitterUrl: 'https://twitter.com/StackPulse',
+    discordUrl: 'https://discord.gg/stackpulse',
+    docsUrl: 'https://docs.hiro.so/stacks/chainhook',
+} as const;
+
+/**
+ * Metadata for social links used in the UI.
+ */
+export const SOCIAL_LINKS = [
+    { icon: Twitter, href: APP_METADATA.twitterUrl, label: 'Twitter' },
+    { icon: Github, href: APP_METADATA.githubUrl, label: 'GitHub' },
+    { icon: Linkedin, href: '#', label: 'LinkedIn' },
+    { icon: Mail, href: 'mailto:support@stackpulse.io', label: 'Email' },
+] as const;
 
 /**
  * Subscription tier metadata for StackPulse.
@@ -124,3 +146,11 @@ export const ALERT_FEATURES = [
  * Default keys for enabled alerts on registration.
  */
 export const DEFAULT_ENABLED_ALERTS = ['whale', 'contract', 'nft', 'token', 'swap', 'alert', 'badge'] as const;
+
+/**
+ * UI/UX Constants.
+ */
+export const UI_CONSTANTS = {
+    TOAST_DURATION: 5000,
+    ANIMATION_DELAY: 100,
+} as const;

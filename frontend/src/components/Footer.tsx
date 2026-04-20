@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Twitter, Github, Linkedin, Mail, ExternalLink, Zap } from 'lucide-react';
+import { APP_METADATA, SOCIAL_LINKS } from '@/lib/constants';
 
 const footerLinks = {
   product: [
@@ -11,7 +12,7 @@ const footerLinks = {
     { label: 'Register', href: '/register' },
   ],
   resources: [
-    { label: 'Documentation', href: 'https://docs.hiro.so/stacks/chainhook' },
+    { label: 'Documentation', href: APP_METADATA.docsUrl },
     { label: 'Stacks Network', href: 'https://stacks.co' },
     { label: 'Hiro Explorer', href: 'https://explorer.hiro.so' },
     { label: 'API Reference', href: '#' },
@@ -19,8 +20,8 @@ const footerLinks = {
   company: [
     { label: 'About', href: '#' },
     { label: 'Blog', href: '#' },
-    { label: 'Twitter', href: '#' },
-    { label: 'GitHub', href: 'https://github.com/AdekunleBamz/StackPulse' },
+    { label: 'Twitter', href: APP_METADATA.twitterUrl },
+    { label: 'GitHub', href: APP_METADATA.githubUrl },
   ],
   legal: [
     { label: 'Privacy Policy', href: '#' },
@@ -29,19 +30,14 @@ const footerLinks = {
   ],
 };
 
-const socialLinks = [
-  { icon: Twitter, href: '#', label: 'Twitter' },
-  { icon: Github, href: 'https://github.com/AdekunleBamz/StackPulse', label: 'GitHub' },
-  { icon: Linkedin, href: '#', label: 'LinkedIn' },
-  { icon: Mail, href: 'mailto:support@stackpulse.io', label: 'Email' },
-];
+const socialLinks = SOCIAL_LINKS;
 
 export default function Footer() {
   return (
     <footer className="relative bg-gray-950 border-t border-white/[0.02] pt-24 pb-20 sm:pt-20 sm:pb-10 px-4 sm:px-6 lg:px-8 mt-12 overflow-hidden" aria-labelledby="footer-heading">
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-4xl h-px bg-gradient-to-r from-transparent via-purple-500/20 to-transparent" />
       <h2 id="footer-heading" className="sr-only">Footer</h2>
-      
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-12 mb-20">
           {/* Brand Column */}
@@ -52,11 +48,11 @@ export default function Footer() {
                 <Zap className="w-6 h-6 text-white relative z-10" fill="white" />
               </div>
               <span className="text-2xl font-black bg-clip-text text-transparent bg-gradient-to-r from-white via-indigo-100 to-gray-500 tracking-tight">
-                StackPulse
+                {APP_METADATA.name}
               </span>
             </Link>
             <p className="text-gray-400 leading-[1.8] max-w-sm font-medium text-[13.5px]">
-              Real-time blockchain monitoring and alerting platform for the Stacks ecosystem. 
+              {APP_METADATA.description}.
               Get instant notifications for whale transfers, contract deployments, and NFT mints.
             </p>
             <div className="flex space-x-3 mt-8">
@@ -81,8 +77,8 @@ export default function Footer() {
             <ul className="space-y-4">
               {footerLinks.product.map((link) => (
                 <li key={link.label}>
-                  <Link 
-                    href={link.href} 
+                  <Link
+                    href={link.href}
                     className="text-gray-400 hover:text-white transition-all duration-300 text-[13px] font-semibold hover:translate-x-1 px-2 py-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 -ml-2"
                   >
                     {link.label}
@@ -97,8 +93,8 @@ export default function Footer() {
             <ul className="space-y-4">
               {footerLinks.resources.map((link) => (
                 <li key={link.label}>
-                  <a 
-                    href={link.href} 
+                  <a
+                    href={link.href}
                     className="text-gray-400 hover:text-white transition-all duration-300 text-[13px] font-semibold hover:translate-x-1 flex items-center gap-1 group/flink px-2 py-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 -ml-2 w-fit"
                     target={link.href.startsWith('http') ? '_blank' : undefined}
                     rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
@@ -115,14 +111,14 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
- 
+
           <nav aria-label="Legal Links">
             <h3 className="text-white/40 font-black text-[11px] uppercase tracking-[0.25em] mb-7">Legal</h3>
             <ul className="space-y-4">
               {footerLinks.legal.map((link) => (
                 <li key={link.label}>
-                  <Link 
-                    href={link.href} 
+                  <Link
+                    href={link.href}
                     className="text-gray-400 hover:text-white transition-all duration-300 text-[13px] font-semibold hover:translate-x-1 px-2 py-1 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-purple-500/50 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950 -ml-2"
                   >
                     {link.label}
@@ -136,7 +132,7 @@ export default function Footer() {
         <div className="pt-10 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-8 shadow-[inset_0_1px_0_rgba(255,255,255,0.02)]">
           <div className="flex flex-col items-center md:items-start gap-2 text-center md:text-left">
             <p className="text-gray-400 text-[11px] font-bold tracking-tight">
-              © {new Date().getFullYear()} StackPulse Labs. <span className="text-gray-600 font-medium ml-1">All Rights Reserved.</span>
+              © {new Date().getFullYear()} {APP_METADATA.name} Labs. <span className="text-gray-600 font-medium ml-1">All Rights Reserved.</span>
             </p>
             <p className="text-gray-500/80 text-[10px] font-medium tracking-wide">
               Crafted with <span className="text-purple-500/60 transition-colors hover:text-purple-500 cursor-default">♥</span> for the Stacks Network.
