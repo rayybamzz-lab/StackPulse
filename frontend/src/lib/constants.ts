@@ -152,5 +152,6 @@ export const DEFAULT_ENABLED_ALERTS = ['whale', 'contract', 'nft', 'token', 'swa
  */
 export const UI_CONSTANTS = {
     TOAST_DURATION: 5000,
+    MAX_TOASTS: 5,
     ANIMATION_DELAY: 100,
 } as const;

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle, AlertCircle, Info, AlertTriangle, X, Loader2 } from 'lucide-react';
+import { UI_CONSTANTS } from '@/lib/constants';
 
 interface ToastProps {
   id: string;
@@ -50,12 +51,12 @@ const toastStyles = {
   },
 };
 
-function Toast({ id, type, title, message, duration = 5000, onClose }: ToastProps) {
+function Toast({ id, type, title, message, duration = UI_CONSTANTS.TOAST_DURATION, onClose }: ToastProps) {
   const [isLeaving, setIsLeaving] = useState(false);
   const [progress, setProgress] = useState(100);
   const styles = toastStyles[type];
   const Icon = styles.icon;
-  
+
   const remainingMsRef = useRef(duration);
   const startTimeRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -111,7 +112,7 @@ function Toast({ id, type, title, message, duration = 5000, onClose }: ToastProp
     }
     timerRef.current = null;
     progressIntervalRef.current = null;
-    
+
     if (startTimeRef.current != null) {
       const elapsed = Date.now() - startTimeRef.current;
       remainingMsRef.current = Math.max(0, remainingMsRef.current - elapsed);
@@ -130,13 +131,11 @@ function Toast({ id, type, title, message, duration = 5000, onClose }: ToastProp
       role={type === 'error' || type === 'warning' ? 'alert' : 'status'}
       aria-live={type === 'error' || type === 'warning' ? 'assertive' : 'polite'}
       aria-atomic="true"
-      className={`relative flex items-start gap-3.5 p-4.5 rounded-2xl border backdrop-blur-xl shadow-[0_20px_40px_rgba(0,0,0,0.4)] transition-all duration-500 overflow-hidden ${
-        styles.bg
-      } ${styles.border} ${
-        isLeaving 
-          ? 'opacity-0 translate-x-12 scale-90 blur-md pointer-events-none' 
+      className={`relative flex items-start gap-3.5 p-4.5 rounded-2xl border backdrop-blur-xl shadow-[0_20px_40px_rgba(0,0,0,0.4)] transition-all duration-500 overflow-hidden ${styles.bg
+        } ${styles.border} ${isLeaving
+          ? 'opacity-0 translate-x-12 scale-90 blur-md pointer-events-none'
           : 'opacity-100 translate-x-0 scale-100 animate-in fade-in slide-in-from-right-12 duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]'
-      }`}
+        }`}
       onMouseEnter={pause}
       onMouseLeave={resume}
       style={{
@@ -145,12 +144,12 @@ function Toast({ id, type, title, message, duration = 5000, onClose }: ToastProp
       }}
     >
       <Icon className={`w-5 h-5 mt-0.5 ${styles.iconColor}`} strokeWidth={2.5} />
-      
+
       <div className="flex-1 min-w-0 py-0.5">
         <h4 className="font-bold text-white text-[13px] tracking-wide antialiased transition-colors">{title}</h4>
         {message && <p className="text-[11px] text-gray-200/70 mt-1.5 leading-relaxed font-medium transition-colors">{message}</p>}
       </div>
-      
+
       <button
         type="button"
         onClick={handleClose}
@@ -163,7 +162,7 @@ function Toast({ id, type, title, message, duration = 5000, onClose }: ToastProp
       {/* Progress bar */}
       {duration > 0 && (
         <div className="absolute bottom-0 left-0 h-1 w-full bg-white/5">
-          <div 
+          <div
             className={`h-full ${styles.progress} transition-all duration-100 linear shadow-[0_0_10px_rgba(255,255,255,0.2)]`}
             style={{ width: `${progress}%` }}
           />
@@ -239,7 +238,7 @@ interface ToastContainerProps {
   maxToasts?: number;
 }
 
-export function ToastContainer({ position = 'top-right', maxToasts = 5 }: ToastContainerProps) {
+export function ToastContainer({ position = 'top-right', maxToasts = UI_CONSTANTS.MAX_TOASTS }: ToastContainerProps) {
   const [currentToasts, setCurrentToasts] = useState<ToastData[]>([]);
   const safeMaxToasts = Number.isFinite(maxToasts) ? Math.max(1, Math.floor(maxToasts)) : 5;
 
