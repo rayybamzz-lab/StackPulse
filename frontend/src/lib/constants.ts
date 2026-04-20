@@ -1,3 +1,5 @@
+import { Bell, Zap, TrendingUp, Shield, Coins, Trophy } from 'lucide-react';
+
 /**
  * Subscription tier metadata for StackPulse.
  */
@@ -69,3 +71,56 @@ export const ALERT_BITMASKS = {
     CONTRACT: 16,
     ALL: 31,
 } as const;
+
+/**
+ * Metadata for alert types and features displayed in the UI.
+ */
+export const ALERT_FEATURES = [
+    {
+        icon: Bell,
+        title: 'Whale Alerts',
+        description: 'Get notified when large STX transfers happen on-chain',
+        color: 'from-blue-500 to-cyan-500',
+        key: 'whale',
+    },
+    {
+        icon: Zap,
+        title: 'Token Launches',
+        description: 'Be the first to know about new SIP-010 token deployments',
+        color: 'from-yellow-500 to-orange-500',
+        key: 'token',
+    },
+    {
+        icon: TrendingUp,
+        title: 'DEX Monitoring',
+        description: 'Track large swaps and market movements in real-time',
+        color: 'from-green-500 to-emerald-500',
+        key: 'swap',
+    },
+    {
+        icon: Shield,
+        title: 'Contract Tracking',
+        description: 'Monitor new smart contract deployments instantly',
+        color: 'from-purple-500 to-pink-500',
+        key: 'contract',
+    },
+    {
+        icon: Coins,
+        title: 'NFT Mints',
+        description: 'Never miss an NFT drop with instant mint notifications',
+        color: 'from-red-500 to-rose-500',
+        key: 'nft',
+    },
+    {
+        icon: Trophy,
+        title: 'Reputation Badges',
+        description: 'Earn NFT badges for your on-chain achievements',
+        color: 'from-indigo-500 to-violet-500',
+        key: 'badge',
+    },
+] as const;
+
+/**
+ * Default keys for enabled alerts on registration.
+ */
+export const DEFAULT_ENABLED_ALERTS = ['whale', 'contract', 'nft', 'token', 'swap', 'alert', 'badge'] as const;

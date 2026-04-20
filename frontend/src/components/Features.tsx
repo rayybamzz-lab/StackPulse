@@ -1,45 +1,9 @@
 'use client';
 
 import { Bell, Zap, TrendingUp, Shield, Coins, Trophy } from 'lucide-react';
+import { ALERT_FEATURES } from '@/lib/constants';
 
-const features = [
-  {
-    icon: Bell,
-    title: 'Whale Alerts',
-    description: 'Get notified when large STX transfers happen on-chain',
-    color: 'from-blue-500 to-cyan-500',
-  },
-  {
-    icon: Zap,
-    title: 'Token Launches',
-    description: 'Be the first to know about new SIP-010 token deployments',
-    color: 'from-yellow-500 to-orange-500',
-  },
-  {
-    icon: TrendingUp,
-    title: 'DEX Monitoring',
-    description: 'Track large swaps and market movements in real-time',
-    color: 'from-green-500 to-emerald-500',
-  },
-  {
-    icon: Shield,
-    title: 'Contract Tracking',
-    description: 'Monitor new smart contract deployments instantly',
-    color: 'from-purple-500 to-pink-500',
-  },
-  {
-    icon: Coins,
-    title: 'NFT Mints',
-    description: 'Never miss an NFT drop with instant mint notifications',
-    color: 'from-red-500 to-rose-500',
-  },
-  {
-    icon: Trophy,
-    title: 'Reputation Badges',
-    description: 'Earn NFT badges for your on-chain achievements',
-    color: 'from-indigo-500 to-violet-500',
-  },
-];
+const features = ALERT_FEATURES;
 
 export default function Features() {
   return (
@@ -75,7 +39,7 @@ export default function Features() {
               <p className="text-gray-400/90 leading-relaxed font-medium text-sm sm:text-base max-w-[280px]">
                 {feature.description}
               </p>
-              
+
               {/* Subtle background glows */}
               <div className="absolute -right-10 -bottom-10 w-40 h-40 bg-purple-500/5 rounded-full blur-3xl group-hover:bg-purple-500/10 group-hover:scale-150 transition-all duration-700" />
               <div className="absolute -left-10 -top-10 w-32 h-32 bg-indigo-500/5 rounded-full blur-2xl group-hover:bg-indigo-500/10 group-hover:scale-150 transition-all duration-700" />
