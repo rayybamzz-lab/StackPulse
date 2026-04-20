@@ -8,48 +8,9 @@ import Button from '@/components/ui/Button';
 import Link from 'next/link';
 import { apiUrl, DEPLOYER_ADDRESS } from '@/lib/env';
 import logger from '@/lib/logger';
+import { TIERS, TIER_NAMES, TIER_PRICES_MICROSTX, ALERT_BITMASKS } from '@/lib/constants';
 
-const tiers = [
-  {
-    name: 'Free',
-    price: 0,
-    tier: 0,
-    features: [
-      '3 Active Alerts',
-      'Email Notifications',
-      'Basic Dashboard',
-      'Community Support',
-    ],
-    popular: false,
-  },
-  {
-    name: 'Pro',
-    price: 5,
-    tier: 2,
-    features: [
-      '25 Active Alerts',
-      'Discord & Telegram',
-      'Advanced Filters',
-      'API Access',
-      'Priority Support',
-    ],
-    popular: true,
-  },
-  {
-    name: 'Premium',
-    price: 20,
-    tier: 3,
-    features: [
-      'Unlimited Alerts',
-      'All Integrations',
-      'Custom Webhooks',
-      'White-label Options',
-      'Dedicated Support',
-      'Early Access Features',
-    ],
-    popular: false,
-  },
-];
+const tiers = TIERS;
 
 type ChannelId = 'email' | 'discord' | 'telegram';
 
@@ -68,13 +29,13 @@ export default function Pricing() {
   const [editingChannel, setEditingChannel] = useState<'email' | 'discord' | 'telegram' | null>(null);
   const [tempValue, setTempValue] = useState('');
 
-  const tierNames = ['Free', 'Basic', 'Pro', 'Premium'];
+  const tierNames = TIER_NAMES;
 
   // Check registration status when wallet connects
   useEffect(() => {
     const checkRegistration = async () => {
       if (!address) return;
-      
+
       // First check localStorage for cached registration (faster UX)
       const cachedReg = localStorage.getItem(`stackpulse_registered_${address}`);
       if (cachedReg) {
@@ -83,19 +44,19 @@ export default function Pricing() {
         setCurrentTier(cached.tier || 0);
         setUsername(cached.username || '');
       }
-      
+
       // Always check contract for latest data
       if (!DEPLOYER_ADDRESS) {
         logger.warn('DEPLOYER_ADDRESS not set');
         return;
       }
-      
+
       try {
         const { principalCV, cvToHex, hexToCV, cvToValue } = await import('@stacks/transactions');
-        
+
         logger.debug('Checking registration for:', address);
         logger.debug('Using contract:', DEPLOYER_ADDRESS);
-        
+
         // Use V3 contract
         const response = await fetch(
           `https://api.mainnet.hiro.so/v2/contracts/call-read/${DEPLOYER_ADDRESS}/stackpulse-v-j4/get-user`,
@@ -108,14 +69,14 @@ export default function Pricing() {
             })
           }
         );
-        
+
         const data = await response.json();
         logger.debug('Contract response:', data);
-        
+
         // If result is not 0x09 (none), user is registered
         const registered = data.result && data.result !== '0x09';
         setIsRegistered(registered);
-        
+
         // Parse user data to get tier
         if (registered && data.result) {
           try {
@@ -127,7 +88,7 @@ export default function Pricing() {
               const uname = userData.value.username?.value || '';
               setCurrentTier(tier);
               setUsername(uname);
-              
+
               // Cache registration status for faster future loads
               localStorage.setItem(`stackpulse_registered_${address}`, JSON.stringify({
                 tier,
@@ -142,7 +103,7 @@ export default function Pricing() {
           // Not registered - clear any cached data
           localStorage.removeItem(`stackpulse_registered_${address}`);
         }
-        
+
         // If registered, fetch saved notification preferences from server
         if (registered) {
           try {
@@ -210,20 +171,14 @@ export default function Pricing() {
       return;
     }
 
-    // Calculate price for the tier (in microSTX)
-    const tierPrices: Record<number, number> = {
-      0: 0,         // Free
-      1: 1000000,   // 1 STX for Basic
-      2: 5000000,   // 5 STX for Pro
-      3: 20000000,  // 20 STX for Premium
-    };
-    const price = tierPrices[selectedTier] || 0;    setIsLoading(true);
+    const price = TIER_PRICES_MICROSTX[selectedTier] || 0;
+    setIsLoading(true);
     setSubscribingTier(selectedTier);
     try {
       setUsername(normalizedUsername);
       const { openContractCall } = await import('@stacks/connect');
       const { stringAsciiCV, uintCV } = await import('@stacks/transactions');
- 
+
       // Post-condition: allow STX transfer for paid tiers (new v7+ format)
       const postConditions: { type: 'stx-postcondition'; address: string; condition: 'eq'; amount: number }[] = price > 0 && address ? [
         {
@@ -233,7 +188,7 @@ export default function Pricing() {
           amount: price
         }
       ] : [];
- 
+
       // V3 contract: register-and-subscribe combines both steps
       // alerts bitmask: 31 = all alerts enabled (1+2+4+8+16)
       await openContractCall({
@@ -244,12 +199,12 @@ export default function Pricing() {
           stringAsciiCV(normalizedUsername),
           stringAsciiCV(email || ''),
           uintCV(selectedTier),
-          uintCV(31) // Enable all alert types
+          uintCV(ALERT_BITMASKS.ALL) // Enable all alert types
         ],
         postConditions,
         onFinish: async (data: { txId: string }) => {
           logger.info('Registration + Subscription submitted:', data.txId);
-          
+
           // Save notification preferences to server
           try {
             await fetch(apiUrl('/api/users'), {
@@ -270,10 +225,10 @@ export default function Pricing() {
             logger.error('Failed to save preferences:', err);
             toast.warning('Registered', 'Saved on-chain but failed to sync preferences.');
           }
-          
-          const tierName = selectedTier === 0 ? 'Free' : selectedTier === 2 ? 'Pro' : 'Premium';
+
+          const tierName = TIER_NAMES[selectedTier] || 'Free';
           toast.success('Registration submitted', `Tier: ${tierName}. TX: ${data.txId}`);
-          
+
           // Cache registration locally for instant UX on next visit
           if (address) {
             localStorage.setItem(`stackpulse_registered_${address}`, JSON.stringify({
@@ -282,7 +237,7 @@ export default function Pricing() {
               timestamp: Date.now()
             }));
           }
-          
+
           setIsRegistered(true);
           setCurrentTier(selectedTier);
         },
@@ -322,13 +277,8 @@ export default function Pricing() {
       return;
     }
 
-    // Calculate price for the tier (in microSTX)
-    const tierPrices: Record<number, number> = {
-      1: 1000000,   // 1 STX for Basic
-      2: 5000000,   // 5 STX for Pro
-      3: 20000000,  // 20 STX for Premium
-    };
-    const price = tierPrices[tier] || 0;    setIsLoading(true);
+    const price = TIER_PRICES_MICROSTX[tier] || 0;
+    setIsLoading(true);
     setSubscribingTier(tier);
     try {
       const { openContractCall } = await import('@stacks/connect');
@@ -385,7 +335,7 @@ export default function Pricing() {
   // Save a notification channel update
   const saveChannelUpdate = async () => {
     if (!address || !editingChannel) return;
-    
+
     let value = tempValue.trim();
     if (editingChannel === 'email' && value) {
       const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
@@ -406,7 +356,7 @@ export default function Pricing() {
       if (editingChannel === 'email') setEmail(value);
       if (editingChannel === 'discord') setDiscord(value);
       if (editingChannel === 'telegram') setTelegram(value);
-      
+
       // Save to server
       const res = await fetch(apiUrl(`/api/users/${address}`), {
         method: 'PUT',
@@ -416,7 +366,7 @@ export default function Pricing() {
         })
       });
       if (!res.ok) throw new Error('Save failed');
-      
+
       setEditingChannel(null);
       setTempValue('');
       toast.success('Saved');
@@ -434,23 +384,23 @@ export default function Pricing() {
     if (channel === 'email') setTempValue(email);
     if (channel === 'discord') setTempValue(discord);
     if (channel === 'telegram') setTempValue(telegram);
-  };  return (
+  }; return (
     <section className="py-32 px-4 bg-[#030712] relative overflow-hidden" id="pricing">
       {/* Background depth layers */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-6xl h-[500px] bg-purple-600/5 blur-[150px] pointer-events-none" />
       <div className="absolute top-40 left-1/4 w-96 h-96 bg-indigo-600/5 blur-[120px] pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-purple-600/5 blur-[120px] pointer-events-none" />
-      
+
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Registration Card - Always at top */}
         <div className="mb-20">
           <div className="bg-gradient-to-br from-gray-900/80 via-gray-900 to-indigo-950/20 rounded-3xl p-8 md:p-12 border border-gray-800 shadow-2xl backdrop-blur-xl relative overflow-hidden group">
             {/* Subtle light streak */}
             <div className="absolute -inset-x-full top-0 h-px bg-gradient-to-r from-transparent via-purple-500/50 to-transparent group-hover:inset-x-full transition-all duration-1000" />
-            
+
             <div className="text-center mb-10">
               {isRegistered && (
-                <div 
+                <div
                   className="mb-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase tracking-wider"
                   role="status"
                   aria-label="Account is active"
@@ -463,22 +413,21 @@ export default function Pricing() {
                 {isRegistered ? `Welcome, ${username}!` : 'Start Monitoring Stacks'}
               </h2>
               <p className="text-gray-400 text-lg max-w-xl mx-auto leading-relaxed">
-                {isRegistered 
+                {isRegistered
                   ? 'Manage your account, notification channels, and active subscription below.'
                   : 'Connect your wallet and register a username to begin receiving real-time blockchain alerts.'
                 }
               </p>
-              
+
               {/* Current Plan Badge - Show when registered */}
               {isRegistered && (
                 <div className="mt-8 inline-flex items-center gap-3 px-5 py-2.5 rounded-2xl bg-gray-800/40 border border-gray-700/50 backdrop-blur-sm">
                   <span className="text-gray-400 text-sm font-medium">Subscription:</span>
-                  <span className={`text-sm font-bold px-3 py-1 rounded-lg ${
-                    currentTier === 0 ? 'bg-gray-700 text-gray-300' :
-                    currentTier === 1 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
-                    currentTier === 2 ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
-                    'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                  }`}>
+                  <span className={`text-sm font-bold px-3 py-1 rounded-lg ${currentTier === 0 ? 'bg-gray-700 text-gray-300' :
+                      currentTier === 1 ? 'bg-blue-500/20 text-blue-400 border border-blue-500/30' :
+                        currentTier === 2 ? 'bg-purple-500/20 text-purple-400 border border-purple-500/30' :
+                          'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                    }`}>
                     {tierNames[currentTier] || 'Free'}
                   </span>
                   {currentTier === 0 && (
@@ -505,7 +454,7 @@ export default function Pricing() {
                       <button onClick={connect} className="text-purple-400 text-xs font-bold hover:underline">Connect Wallet →</button>
                     )}
                   </div>
-                  
+
                   <div className={`p-4 rounded-2xl border transition-all ${username.length >= 3 ? 'bg-purple-500/5 border-purple-500/20' : 'bg-gray-800/40 border-gray-700/50 hover:border-gray-600'}`}>
                     <div className="flex items-center gap-3 mb-1">
                       <span className={`text-sm font-bold ${username.length >= 3 ? 'text-purple-400' : 'text-blue-400'}`}>2. Username</span>
@@ -621,7 +570,7 @@ export default function Pricing() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-purple-500/30 to-transparent" />
-              
+
               <div className="text-center mb-8">
                 <div className="w-20 h-20 bg-purple-500/10 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-inner" aria-hidden="true">
                   {editingChannel === 'email' && <Mail className="w-10 h-10 text-purple-400" />}
@@ -633,7 +582,7 @@ export default function Pricing() {
                 </h3>
                 <p className="text-gray-400 font-medium text-sm mt-2 opacity-80">Configure your alert destination</p>
               </div>
- 
+
               <div className="relative mb-8">
                 <input
                   id="edit-channel-input"
@@ -642,15 +591,15 @@ export default function Pricing() {
                   onChange={(e) => setTempValue(e.target.value)}
                   placeholder={
                     editingChannel === 'email' ? 'your@email.com' :
-                    editingChannel === 'discord' ? 'username#1234' :
-                    '@username'
+                      editingChannel === 'discord' ? 'username#1234' :
+                        '@username'
                   }
                   className="w-full bg-gray-950/50 border border-white/5 rounded-2xl px-5 py-4 text-white placeholder-gray-600 focus:outline-none focus:border-purple-500/50 transition-all font-bold text-lg text-center tracking-tight shadow-inner"
                   autoFocus
                   aria-label={`Enter your ${editingChannel}`}
                 />
               </div>
- 
+
               <div className="grid grid-cols-2 gap-4">
                 <Button
                   onClick={() => {
@@ -691,13 +640,12 @@ export default function Pricing() {
             {tiers.map((tier, index) => (
               <div
                 key={index}
-                className={`group relative flex flex-col backdrop-blur-xl transition-all duration-300 rounded-[2rem] p-8 sm:p-12 hover:-translate-y-3 hover:ring-1 ${
-                  tier.popular
+                className={`group relative flex flex-col backdrop-blur-xl transition-all duration-300 rounded-[2rem] p-8 sm:p-12 hover:-translate-y-3 hover:ring-1 ${tier.popular
                     ? 'border-2 border-purple-500/50 shadow-[0_20px_50px_-20px_rgba(168,85,247,0.15)] scale-[1.02] hover:scale-[1.05] z-10 bg-gradient-to-br from-gray-900/80 via-gray-900/40 to-purple-900/20 hover:shadow-[0_30px_70px_-15px_rgba(168,85,247,0.4)] hover:border-purple-400 hover:ring-purple-500/30'
                     : tier.tier === currentTier && isRegistered
                       ? 'bg-emerald-500/[0.03] border border-emerald-500/40 shadow-xl shadow-emerald-500/5 hover:scale-[1.03] hover:border-emerald-500/60 hover:shadow-[0_30px_60px_-15px_rgba(16,185,129,0.2)] hover:ring-emerald-500/30'
                       : 'bg-white/[0.03] border border-white/5 hover:border-white/20 hover:bg-white/[0.05] hover:scale-[1.03] hover:shadow-[0_30px_60px_-15px_rgba(0,0,0,0.6)] hover:ring-white/10'
-                } ${!isRegistered ? 'opacity-75 blur-[0.3px]' : ''}`}
+                  } ${!isRegistered ? 'opacity-75 blur-[0.3px]' : ''}`}
               >
                 {/* Popular Badge */}
                 {tier.popular && (
@@ -705,7 +653,7 @@ export default function Pricing() {
                     Most Popular
                   </div>
                 )}
-                
+
                 {/* Current Plan Badge */}
                 {isRegistered && tier.tier === currentTier && (
                   <div className="absolute -top-5 left-1/2 -translate-x-1/2 bg-emerald-600 text-white text-[10px] font-black uppercase tracking-[0.25em] px-6 py-2.5 rounded-full shadow-[0_10px_20px_-5px_rgba(16,185,129,0.3)] z-20">
@@ -727,11 +675,10 @@ export default function Pricing() {
                 <ul className="space-y-5 mb-14 flex-1">
                   {tier.features.map((feature, i) => (
                     <li key={i} className="group/feature flex items-start gap-4 text-gray-400 font-medium text-[13px] leading-relaxed transition-colors hover:text-white">
-                      <div className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 group-hover/feature:scale-110 ${
-                        tier.popular 
-                          ? 'bg-purple-500/20 text-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.2)]' 
+                      <div className={`mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 group-hover/feature:scale-110 ${tier.popular
+                          ? 'bg-purple-500/20 text-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.2)]'
                           : 'bg-emerald-500/10 text-emerald-500 shadow-[0_0_10px_rgba(16,185,129,0.1)]'
-                      }`}>
+                        }`}>
                         <Check className="w-3 h-3" strokeWidth={4} />
                       </div>
                       <span className="group-hover/feature:translate-x-0.5 transition-transform duration-300">{feature}</span>
@@ -744,11 +691,10 @@ export default function Pricing() {
                   disabled={!isRegistered || (isRegistered && tier.tier === currentTier) || isLoading}
                   variant={tier.popular ? 'primary' : 'secondary'}
                   size="lg"
-                  className={`w-full h-13 rounded-2xl font-black transition-all duration-300 transform active:scale-[0.97] ${
-                    tier.popular 
-                      ? 'shadow-xl shadow-purple-600/20 hover:shadow-purple-600/50 hover:scale-[1.02]' 
+                  className={`w-full h-13 rounded-2xl font-black transition-all duration-300 transform active:scale-[0.97] ${tier.popular
+                      ? 'shadow-xl shadow-purple-600/20 hover:shadow-purple-600/50 hover:scale-[1.02]'
                       : 'border border-white/5 hover:border-white/20 hover:bg-white/5'
-                  }`}
+                    }`}
                   isLoading={subscribingTier === tier.tier}
                 >
                   {isRegistered && tier.tier === currentTier ? 'Active Plan' : tier.price === 0 ? 'Current Tier' : 'Upgrade Plan'}
